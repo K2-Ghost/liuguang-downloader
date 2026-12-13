@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'" />
+<title>流光</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 标题栏 -->
+  <header class="titlebar">
+    <div class="brand">
+      <span class="logo">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="lgLogo" x1="3" y1="19" x2="21" y2="5" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#3be0ff"/><stop offset=".55" stop-color="#5b8cff"/><stop offset="1" stop-color="#a06bff"/>
+            </linearGradient>
+          </defs>
+          <path d="M4 17.5 C8 17.5 6.5 7 12 7 C17.5 7 16 16.5 20 16.5" stroke="url(#lgLogo)" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="20" cy="16.5" r="1.6" fill="#cfe9ff"/>
+        </svg>
+      </span>
+      <span class="name">流光</span>
+      <span class="ver" id="ver"></span>
+    </div>
+    <div class="winbtns">
+      <button class="wb" id="btnMin" title="最小化">—</button>
+      <button class="wb" id="btnMax" title="最大化">▢</button>
+      <button class="wb close" id="btnClose" title="关闭到托盘">✕</button>
+    </div>
+  </header>
+
+  <!-- 概览带 -->
+  <section class="hero">
+    <div class="hero-left">
+      <div class="hero-num">
+        <b id="totalSpeed">0 B/s</b>
+        <span class="unit">当前速度</span>
+      </div>
+      <canvas id="wave" width="520" height="44"></canvas>
+      <div class="hero-chips">
+        <span class="chip" id="chipActive"><i class="dot live"></i><em>0</em> 下载中</span>
+        <span class="chip" id="chipWait"><i class="dot wait"></i><em>0</em> 排队</span>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="search">
+        <span class="sico">⌕</span>
+        <input id="search" type="text" placeholder="搜索任务" />
+      </div>
+      <button class="ibtn" id="btnResumeAll" title="全部开始">▶</button>
+      <button class="ibtn" id="btnPauseAll" title="全部暂停">❚❚</button>
+      <button class="ibtn" id="btnSettings" title="设置">⚙</button>
+      <button class="primary" id="btnNew"><span>＋</span>新建任务</button>
+    </div>
+  </section>
+
+  <!-- 主体 -->
+  <div class="body">
+    <aside class="sidebar">
+      <nav id="filters">
+        <button class="nav active" data-filter="all"><i>▤</i>全部任务<span class="cnt" data-cnt="all">0</span></button>
+        <button class="nav" data-filter="downloading"><i>↓</i>正在下载<span class="cnt" data-cnt="downloading">0</span></button>
+        <button class="nav" data-filter="paused"><i>⏸</i>已暂停<span class="cnt" data-cnt="paused">0</span></button>
+        <button class="nav" data-filter="completed"><i>✓</i>已完成<span class="cnt" data-cnt="completed">0</span></button>
+        <button class="nav" data-filter="bt"><i>◎</i>BT / 磁力<span class="cnt" data-cnt="bt">0</span></button>
+      </nav>
+      <div class="side-foot">
+        <div class="tip">保存到</div>
+        <div class="path" id="savePath" title="">—</div>
+      </div>
+    </aside>
+
+    <main class="list-wrap">
+      <div class="list-head">
+        <div class="col-name">文件名</div>
+        <div class="col-size">大小</div>
+        <div class="col-speed">速度</div>
+        <div class="col-act"></div>
+      </div>
+      <div class="list" id="list"></div>
+      <div class="empty" id="empty">
+        <div class="empty-ico">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="lgEmpty" x1="8" y1="54" x2="56" y2="10" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#3be0ff"/><stop offset=".55" stop-color="#5b8cff"/><stop offset="1" stop-color="#a06bff"/>
+            </linearGradient>
+          </defs>
+          <path d="M10 47 C22 47 16 17 32 17 C48 17 42 47 54 47" stroke="url(#lgEmpty)" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="54" cy="47" r="3" fill="#cfe9ff"/>
+        </svg>
+      </div>
+        <p>还没有下载任务</p>
+        <span>点右上角「新建任务」粘贴链接，或把链接、.torrent 文件直接拖进窗口</span>
+      </div>
+    </main>
+  </div>
+
+  <!-- 状态栏 -->
+  <footer class="statusbar">
+    <div class="stat"><b id="taskCount">0</b> 个任务</div>
+    <div class="spacer"></div>
+    <label class="stat-mini">限速
+      <select id="limitSel">
+        <option value="0">不限</option>
+        <option value="1024">1 MB/s</option>
+        <option value="2048">2 MB/s</option>
+        <option value="5120">5 MB/s</option>
+        <option value="10240">10 MB/s</option>
+        <option value="20480">20 MB/s</option>
+      </select>
+    </label>
+    <label class="stat-mini">线程
+      <select id="threadSel">
+        <option>4</option><option>8</option><option>16</option><option>32</option>
+      </select>
+    </label>
+    <label class="stat-mini">同时任务
+      <select id="concSel">
+        <option>1</option><option>2</option><option>3</option><option>5</option>
+      </select>
+    </label>
+  </footer>
+
+  <!-- 新建任务 -->
+  <div class="modal-mask" id="newMask">
+    <div class="modal">
+      <div class="modal-head">新建下载任务<button class="x" id="newClose">✕</button></div>
+      <div class="modal-body">
+        <textarea id="urlInput" placeholder="每行一个链接&#10;支持 http:// https:// magnet:?xt=... thunder://&#10;可直接 Ctrl+V 粘贴"></textarea>
+        <div class="dirlabel">保存到</div>
+        <div class="dirrow">
+          <input id="dirInput" readonly />
+          <button class="ghost" id="btnPickDir">选择</button>
+        </div>
+        <div class="hint" id="addHint"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="ghost" id="newCancel">取消</button>
+        <button class="primary" id="newStart">开始下载</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 设置 -->
+  <div class="modal-mask" id="setMask">
+    <div class="modal">
+      <div class="modal-head">设置<button class="x" id="setClose">✕</button></div>
+      <div class="modal-body">
+        <div class="setgroup">常规</div>
+        <div class="setrow"><span>默认保存目录</span><span class="setdir" id="setDirPath">—</span><button class="ghost sm" id="setDir">更改</button></div>
+
+        <div class="setgroup">行为</div>
+        <label class="setrow click"><span>关闭窗口时最小化到托盘</span><input type="checkbox" id="optTray" /></label>
+        <label class="setrow click"><span>开机自动启动（静默到托盘）</span><input type="checkbox" id="optAutoStart" /></label>
+        <label class="setrow click"><span>监视剪贴板，复制链接自动提示</span><input type="checkbox" id="optClip" /></label>
+        <label class="setrow click"><span>下载完成后弹出通知</span><input type="checkbox" id="optNotify" /></label>
+        <div class="note">关闭窗口不会退出程序，会常驻系统托盘继续下载。右键托盘图标可暂停全部或退出。</div>
+
+        <div class="setgroup">快捷键</div>
+        <div class="setrow"><span>呼出新建任务</span><input class="hotkey" id="optHotkey" readonly placeholder="点击后按下组合键" /></div>
+
+        <div class="setgroup">内核</div>
+        <div class="setrow"><span>分片线程数</span><span id="setThreads">8</span></div>
+        <div class="setrow"><span>同时任务数</span><span id="setConc">3</span></div>
+        <div class="setrow"><span>BT 内核</span><span>aria2c 1.37.0</span></div>
+
+        <div class="setgroup">关于</div>
+        <div class="setrow"><span>开发者</span><span class="dev">K2Ghost</span></div>
+
+      </div>
+      <div class="modal-foot">
+        <button class="ghost" id="setCancel">取消</button>
+        <button class="primary" id="setOk">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 单任务限速 -->
+  <div class="modal-mask" id="limMask">
+    <div class="modal small">
+      <div class="modal-head">限制此任务速度<button class="x" id="limClose">✕</button></div>
+      <div class="modal-body">
+        <div class="hint2" id="limName"></div>
+        <div class="limgrid" id="limGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 提示气泡 -->
+  <div class="toast" id="toast"></div>
+
+  <!-- 拖拽遮罩 -->
+  <div class="dropmask" id="dropMask">
+    <div class="dropbox"><div class="dropico">⤓</div><p>松手即可新建下载任务</p><span>支持链接文本、.torrent 文件</span></div>
+  </div>
+
+  <!-- 右键菜单 -->
+  <div class="ctxmenu" id="ctx"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

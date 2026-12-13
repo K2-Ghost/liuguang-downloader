@@ -1,0 +1,48 @@
+{
+  "name": "liuguang-downloader",
+  "productName": "流光",
+  "version": "1.3.0",
+  "description": "多线程分段下载器，支持 HTTP/HTTPS 断点续传与磁力链 BT",
+  "main": "src/main/main.js",
+  "author": "K2Ghost",
+  "license": "MIT",
+  "build": {
+    "appId": "com.k2ghost.downloader",
+    "productName": "流光",
+    "copyright": "Copyright © 2026 K2Ghost",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "res",
+        "to": "res"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    }
+  },
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^26.18.0",
+    "@electron/packager": "^18.4.4"
+  }
+}
